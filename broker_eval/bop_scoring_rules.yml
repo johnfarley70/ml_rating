@@ -1,0 +1,101 @@
+# Scoring weights (must sum to 1.0)
+weights:
+  class_eligibility: 0.20
+  coverage: 0.25
+  sublimits: 0.15
+  deductibles: 0.15
+  wordings: 0.10
+  premium: 0.15
+
+# Coverage rules (each subscore is 1–5; we average them)
+coverage:
+  general_liability:
+    bands:
+      - { min_occ: 1000000, min_agg: 2000000, points: 5 }
+      - { min_occ: 1000000, min_agg: 1000000, points: 3 }
+      - { min_occ: 500000,  min_agg: 500000,  points: 2 }
+      - { min_occ: 0,       min_agg: 0,       points: 1 }
+  business_income:
+    scale:
+      - { type: "als_months", min_months: 12, points: 5 }      # ALS, 12+ months
+      - { type: "als_months", min_months: 1,  points: 4 }      # ALS, capped <12
+      - { type: "months_cap", min_months: 6,  points: 3 }      # 6+ months sublimit
+      - { type: "excluded",                points: 1 }         # none
+  liquor_liability:
+    bands:
+      - { min_occ: 1000000, min_agg: 2000000, points: 5 }
+      - { min_occ: 1000000, min_agg: 1000000, points: 3 }
+      - { min_occ: 0,       min_agg: 0,       points: 1 }
+  # Optional endorsements: each missing deducts 1 point from the coverage average (floor at 1)
+  required_endorsements:
+    - hnoa
+    - spoilage
+    - equipment_breakdown
+    - cyber
+
+# Deductible rules (each subscore 1–5; average them)
+deductibles:
+  property_all_perils:
+    bands:
+      - { max_amount: 1000,  points: 5 }
+      - { max_amount: 2500,  points: 3 }
+      - { max_amount: 5000,  points: 2 }
+      - { max_amount: 999999999, points: 1 }
+  wind_hail_percent:
+    bands:
+      - { max_percent: 2.0, points: 5 }
+      - { max_percent: 5.0, points: 3 }
+      - { max_percent: 100.0, points: 1 }
+  spoilage:
+    bands:
+      - { max_amount: 500,   points: 5 }
+      - { max_amount: 1000,  points: 3 }
+      - { max_amount: 999999999, points: 1 }
+
+# Sub-limits rules (each subscore 1–5; average them)
+sublimits:
+  spoilage:
+    bands:
+      - { min_amount: 50000, points: 5 }
+      - { min_amount: 25000, points: 3 }
+      - { min_amount: 1,     points: 2 }
+      - { min_amount: 0,     points: 1 }   # excluded/zero
+  money_securities:
+    bands:
+      - { min_amount: 15000, points: 5 }
+      - { min_amount: 10000, points: 3 }
+      - { min_amount: 1,     points: 2 }
+      - { min_amount: 0,     points: 1 }
+  outdoor_signs:
+    bands:
+      - { min_amount: 10000, points: 5 }
+      - { min_amount: 5000,  points: 3 }
+      - { min_amount: 1,     points: 2 }
+      - { min_amount: 0,     points: 1 }
+  accounts_receivable:
+    bands:
+      - { min_amount: 25000, points: 5 }
+      - { min_amount: 10000, points: 3 }
+      - { min_amount: 1,     points: 2 }
+      - { min_amount: 0,     points: 1 }
+
+# Wordings mapping (direct 1–5)
+wordings:
+  mapping:
+    broad: 5
+    standard: 3
+    restrictive: 1
+
+# Class eligibility mapping
+class_eligibility:
+  eligible_points: 5
+  borderline_points: 3
+  ineligible_points: 1
+
+# Premium competitiveness bands (compare to context.lowest_premium)
+premium:
+  relative_to_lowest:
+    - { max_ratio: 1.00, points: 5 }  # equal to lowest
+    - { max_ratio: 1.10, points: 4 }  # within 10%
+    - { max_ratio: 1.20, points: 3 }  # within 20%
+    - { max_ratio: 9.99, points: 1 }  # >20% above

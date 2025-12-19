@@ -1,0 +1,21 @@
+Compile the following YAML ruleset into explicit Python code.
+
+Constraints:
+- No eval/exec; no runtime parsing. Generate plain Python with explicit functions.
+- Derived: implement compute_derived(sub, year=None) to populate `_d` from YAML `derived:` expressions.
+- Rules:
+  * Eligibility: functions `eligibility_rule_XX(sub, _d) -> (hit: bool, reason: str)`; stop on first DECLINE.
+  * Referrals: `referral_rule_XX(...) -> (hit, reason)`; any hit sets decision=REFERRAL (pricing still applies).
+  * Pricing: `pricing_rule_XX(...) -> (hit, factor, reason)`; multiply factors in order.
+- Orchestrator: `evaluate(submission, year=None) -> DecisionResult` with fields (ruleset, version, decision, rate_factor, reasons, derived).
+- Access: use `_get(sub, 'path', ...)` and `_d['name']` for deriveds; handle missing keys gracefully (return None).
+- Output:
+  1) File: {MODULE_NAME}.py (module)
+  2) File: test_{MODULE_NAME}.py (simple test that prints decision, rate_factor, reasons, derived for a sample)
+
+Use these names:
+- MODULE_NAME = {your_filename_without_py}
+
+Here is the YAML:
+```yaml
+{PASTE_YOUR_YAML_HERE}

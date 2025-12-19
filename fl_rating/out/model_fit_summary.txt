@@ -1,0 +1,157 @@
+=== Frequency Non-Cat (NB) ===
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:     claim_count_noncat   No. Observations:                 6000
+Model:                            GLM   Df Residuals:                     5965
+Model Family:        NegativeBinomial   Df Model:                           34
+Link Function:                    Log   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -2128.9
+Date:                Tue, 26 Aug 2025   Deviance:                       2498.7
+Time:                        10:28:34   Pearson chi2:                 5.38e+03
+No. Iterations:                     6   Pseudo R-squ. (CS):           0.004072
+Covariance Type:            nonrobust                                         
+===================================================================================================
+                                      coef    std err          z      P>|z|      [0.025      0.975]
+---------------------------------------------------------------------------------------------------
+Intercept                          -2.1504      1.221     -1.761      0.078      -4.544       0.243
+C(territory)[T.NEFL]               -0.0552      0.131     -0.422      0.673      -0.312       0.201
+C(territory)[T.NWFL]                0.0030      0.144      0.021      0.983      -0.279       0.285
+C(territory)[T.SEFL]                0.0932      0.113      0.827      0.408      -0.128       0.314
+C(territory)[T.SWFL]               -0.1453      0.134     -1.086      0.278      -0.408       0.117
+C(protection_class)[T.2]            0.1936      0.285      0.680      0.496      -0.364       0.751
+C(protection_class)[T.3]            0.1699      0.270      0.629      0.529      -0.360       0.699
+C(protection_class)[T.4]            0.1043      0.267      0.391      0.696      -0.418       0.627
+C(protection_class)[T.5]            0.1553      0.259      0.600      0.549      -0.352       0.662
+C(protection_class)[T.6]            0.3882      0.251      1.546      0.122      -0.104       0.880
+C(protection_class)[T.7]            0.2815      0.245      1.148      0.251      -0.199       0.762
+C(protection_class)[T.8]            0.2130      0.246      0.865      0.387      -0.270       0.696
+C(protection_class)[T.9]            0.2612      0.252      1.035      0.301      -0.234       0.756
+C(protection_class)[T.10]           0.1778      0.268      0.664      0.507      -0.347       0.703
+C(construction_type)[T.masonry]    -0.0297      0.089     -0.335      0.738      -0.204       0.144
+C(construction_type)[T.mixed]       0.0745      0.151      0.494      0.621      -0.221       0.370
+C(occupancy_type)[T.seasonal]      -0.1312      0.198     -0.664      0.507      -0.519       0.256
+C(occupancy_type)[T.tenant]         0.0054      0.115      0.047      0.963      -0.221       0.232
+C(roof_shape)[T.gable]              0.1799      0.177      1.015      0.310      -0.167       0.527
+C(roof_shape)[T.hip]                0.1598      0.174      0.920      0.358      -0.181       0.500
+C(roof_cover)[T.shingle]            0.0573      0.141      0.406      0.685      -0.219       0.334
+C(roof_cover)[T.tile]               0.0708      0.156      0.452      0.651      -0.236       0.377
+C(fbc_era)[T.2011-2020]             0.0952      0.117      0.811      0.417      -0.135       0.325
+C(fbc_era)[T.2021+]                 0.2367      0.147      1.607      0.108      -0.052       0.525
+C(fbc_era)[T.pre2002]               0.2647      0.107      2.472      0.013       0.055       0.475
+C(credit_tier)[T.B]                -0.1099      0.099     -1.108      0.268      -0.304       0.085
+C(credit_tier)[T.C]                -0.0347      0.115     -0.303      0.762      -0.259       0.190
+C(credit_tier)[T.D]                 0.0156      0.148      0.106      0.916      -0.274       0.305
+np.log(replacement_cost)           -0.0497      0.092     -0.539      0.590      -0.230       0.131
+roof_age_years                      0.0035      0.005      0.690      0.490      -0.006       0.013
+has_shutters                       -0.0528      0.084     -0.631      0.528      -0.217       0.111
+has_secondary_water_resistance     -0.1057      0.088     -1.196      0.232      -0.279       0.067
+distance_to_coast_km               -0.0006      0.002     -0.280      0.779      -0.005       0.004
+elevation_m                         0.0060      0.009      0.692      0.489      -0.011       0.023
+prior_claims_count_5yr              0.2291      0.165      1.390      0.164      -0.094       0.552
+===================================================================================================
+
+=== Frequency Named-Storm (Poisson + hazard offset) ===
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:      claim_count_storm   No. Observations:                 6000
+Model:                            GLM   Df Residuals:                     5984
+Model Family:                 Poisson   Df Model:                           15
+Link Function:                    Log   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -1803.5
+Date:                Tue, 26 Aug 2025   Deviance:                       2525.1
+Time:                        10:28:34   Pearson chi2:                 6.10e+03
+No. Iterations:                     6   Pseudo R-squ. (CS):           0.003200
+Covariance Type:            nonrobust                                         
+====================================================================================================
+                                       coef    std err          z      P>|z|      [0.025      0.975]
+----------------------------------------------------------------------------------------------------
+Intercept                            0.2724      0.322      0.847      0.397      -0.358       0.903
+C(territory)[T.NEFL]                 0.1793      0.130      1.381      0.167      -0.075       0.434
+C(territory)[T.NWFL]                 0.0241      0.151      0.160      0.873      -0.272       0.320
+C(territory)[T.SEFL]                 0.0935      0.119      0.788      0.431      -0.139       0.326
+C(territory)[T.SWFL]                -0.0092      0.136     -0.068      0.946      -0.275       0.256
+C(wind_borne_debris_region)[T.1]    -0.1177      0.178     -0.661      0.509      -0.467       0.231
+C(fbc_era)[T.2011-2020]              0.0641      0.117      0.548      0.584      -0.165       0.293
+C(fbc_era)[T.2021+]                  0.0488      0.164      0.298      0.766      -0.272       0.370
+C(fbc_era)[T.pre2002]               -0.0777      0.105     -0.743      0.457      -0.283       0.127
+C(roof_cover)[T.shingle]             0.0230      0.163      0.141      0.888      -0.297       0.343
+C(roof_cover)[T.tile]                0.2670      0.173      1.544      0.123      -0.072       0.606
+C(roof_shape)[T.gable]              -0.3729      0.147     -2.538      0.011      -0.661      -0.085
+C(roof_shape)[T.hip]                -0.2796      0.143     -1.950      0.051      -0.561       0.001
+distance_to_coast_km                -0.0045      0.007     -0.614      0.539      -0.019       0.010
+elevation_m                          0.0004      0.009      0.047      0.962      -0.017       0.018
+roof_age_years                       0.0028      0.005      0.572      0.567      -0.007       0.013
+====================================================================================================
+
+=== Severity Non-Cat (Gamma log) ===
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:          paid_loss_usd   No. Observations:                  475
+Model:                            GLM   Df Residuals:                      451
+Model Family:                   Gamma   Df Model:                           23
+Link Function:                    log   Scale:                         0.66731
+Method:                          IRLS   Log-Likelihood:                -4162.7
+Date:                Tue, 26 Aug 2025   Deviance:                       386.41
+Time:                        10:28:34   Pearson chi2:                     301.
+No. Iterations:                    18   Pseudo R-squ. (CS):            0.06207
+Covariance Type:            nonrobust                                         
+=============================================================================================
+                                coef    std err          z      P>|z|      [0.025      0.975]
+---------------------------------------------------------------------------------------------
+Intercept                     4.9373      1.075      4.591      0.000       2.829       7.045
+C(coverage_part)[T.B]        -0.0611      0.149     -0.409      0.682      -0.353       0.231
+C(coverage_part)[T.C]         0.0143      0.089      0.160      0.873      -0.161       0.189
+C(coverage_part)[T.D]         0.0552      0.144      0.384      0.701      -0.227       0.337
+C(territory)[T.NEFL]         -0.0083      0.121     -0.069      0.945      -0.246       0.229
+C(territory)[T.NWFL]          0.1026      0.136      0.757      0.449      -0.163       0.368
+C(territory)[T.SEFL]          0.1707      0.103      1.659      0.097      -0.031       0.372
+C(territory)[T.SWFL]         -0.0965      0.124     -0.780      0.435      -0.339       0.146
+C(protection_class)[T.2]      0.1633      0.260      0.629      0.529      -0.345       0.672
+C(protection_class)[T.3]      0.2745      0.238      1.152      0.249      -0.192       0.741
+C(protection_class)[T.4]     -0.0451      0.235     -0.192      0.848      -0.506       0.416
+C(protection_class)[T.5]     -0.1358      0.228     -0.596      0.551      -0.583       0.311
+C(protection_class)[T.6]      0.0586      0.223      0.263      0.792      -0.378       0.495
+C(protection_class)[T.7]     -0.0973      0.216     -0.450      0.652      -0.520       0.326
+C(protection_class)[T.8]     -0.0267      0.219     -0.122      0.903      -0.455       0.402
+C(protection_class)[T.9]      0.1346      0.221      0.610      0.542      -0.298       0.567
+C(protection_class)[T.10]     0.0495      0.238      0.208      0.835      -0.416       0.515
+C(roof_shape)[T.gable]        0.0572      0.172      0.333      0.739      -0.280       0.394
+C(roof_shape)[T.hip]         -0.0059      0.169     -0.035      0.972      -0.337       0.325
+C(roof_cover)[T.shingle]      0.2015      0.129      1.566      0.117      -0.051       0.454
+C(roof_cover)[T.tile]         0.1076      0.143      0.750      0.453      -0.174       0.389
+np.log(replacement_cost)      0.2103      0.082      2.572      0.010       0.050       0.371
+roof_age_years                0.0005      0.005      0.103      0.918      -0.009       0.010
+deductible_aop_usd         -6.75e-05   4.68e-05     -1.443      0.149      -0.000    2.42e-05
+=============================================================================================
+
+=== Severity Named-Storm (Gamma log) ===
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:          paid_loss_usd   No. Observations:                  303
+Model:                            GLM   Df Residuals:                      289
+Model Family:                   Gamma   Df Model:                           13
+Link Function:                    log   Scale:                          1.4146
+Method:                          IRLS   Log-Likelihood:                -3228.2
+Date:                Tue, 26 Aug 2025   Deviance:                       428.80
+Time:                        10:28:35   Pearson chi2:                     409.
+No. Iterations:                    22   Pseudo R-squ. (CS):             0.1005
+Covariance Type:            nonrobust                                         
+============================================================================================
+                               coef    std err          z      P>|z|      [0.025      0.975]
+--------------------------------------------------------------------------------------------
+Intercept                    0.2492      2.179      0.114      0.909      -4.022       4.520
+C(coverage_part)[T.B]       -0.0703      0.244     -0.288      0.773      -0.549       0.409
+C(coverage_part)[T.C]        0.0799      0.188      0.425      0.671      -0.288       0.448
+C(coverage_part)[T.D]       -0.0218      0.349     -0.062      0.950      -0.706       0.662
+C(fbc_era)[T.2011-2020]      0.0175      0.185      0.094      0.925      -0.345       0.380
+C(fbc_era)[T.2021+]          0.2646      0.254      1.042      0.298      -0.233       0.763
+C(fbc_era)[T.pre2002]        0.0767      0.177      0.434      0.665      -0.270       0.423
+C(roof_cover)[T.shingle]     0.0023      0.286      0.008      0.994      -0.558       0.562
+C(roof_cover)[T.tile]        0.3793      0.298      1.274      0.203      -0.204       0.963
+C(roof_shape)[T.gable]       0.2498      0.240      1.043      0.297      -0.220       0.719
+C(roof_shape)[T.hip]        -0.0966      0.233     -0.414      0.679      -0.553       0.360
+np.log(replacement_cost)     0.6954      0.166      4.180      0.000       0.369       1.022
+roof_age_years               0.0063      0.008      0.810      0.418      -0.009       0.021
+hurricane_deductible_pct     9.8794      4.545      2.174      0.030       0.972      18.787
+============================================================================================
+

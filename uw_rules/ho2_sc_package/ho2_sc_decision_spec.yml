@@ -1,0 +1,104 @@
+ruleset: HO2_SC_UW
+version: 1.0.0
+description: >
+  Sample underwriting decision specification for South Carolina HO-2 (Broad Form).
+  Encodes eligibility (must-pass), referral (risk factors), decline (hard stops),
+  and deductible guidance. Expressions use dotted paths into the submission object
+  and standard Python operators; variables are translated safely to context lookups.
+
+parameters:
+  distance_tiers_mi:
+    exclude_wind_under_mi: 1.0
+    refer_tier_upper_mi: 3.0
+    inland_ok_upper_mi: 10.0
+  deductibles:
+    all_peril_min_inland: 1000
+    all_peril_min_coastal: 2500
+    named_storm_pct_within_3_mi: 0.05
+    named_storm_pct_3_to_10_mi: 0.03
+    named_storm_pct_inland_10_plus: 0.02
+  roof_age_thresholds_years:
+    asphalt_accept: 20
+    asphalt_refer: 25
+    metal_accept: 30
+
+derived:
+  roof_age: "submission.year - property.roof.year_replaced"
+  home_age: "submission.year - property.year_built"
+  within_1_mi: "property.distance_to_coast_mi < parameters.distance_tiers_mi.exclude_wind_under_mi"
+  within_3_mi: "property.distance_to_coast_mi <= parameters.distance_tiers_mi.refer_tier_upper_mi"
+  within_10_mi: "property.distance_to_coast_mi <= parameters.distance_tiers_mi.inland_ok_upper_mi"
+
+eligibility:
+  - name: "State & Form"
+    when: "policy.state == 'SC' and policy.form == 'HO2'"
+    on_fail: "Eligibility: Incorrect state or form"
+  - name: "Owner-Occupied"
+    when: "occupancy.type == 'owner'"
+    on_fail: "Eligibility: Not owner-occupied"
+  - name: "Protection Class"
+    when: "property.protection_class <= 8"
+    on_fail: "Eligibility: PPC > 8"
+  - name: "Loss History"
+    when: "applicant.prior_losses <= 1"
+    on_fail: "Eligibility: Excessive prior losses"
+  - name: "Roof Condition (age thresholds)"
+    when: >
+      (property.roof.type in ['asphalt','shingle'] and derived.roof_age <= parameters.roof_age_thresholds_years.asphalt_accept)
+      or
+      (property.roof.type in ['metal','tile'] and derived.roof_age <= parameters.roof_age_thresholds_years.metal_accept)
+    on_fail: "Eligibility: Roof exceeds age threshold"
+
+referrals:
+  - name: "Coastal proximity (<= 3 miles)"
+    when: "derived.within_3_mi"
+    reason: "Wind exposure within 3 miles of coast — verify wind handling (HO wind vs SCWHUA) and set NSD"
+  - name: "Roof borderline age"
+    when: >
+      (property.roof.type in ['asphalt','shingle'] and
+       derived.roof_age > parameters.roof_age_thresholds_years.asphalt_accept and
+       derived.roof_age <= parameters.roof_age_thresholds_years.asphalt_refer)
+    reason: "Roof near age threshold — require photos/invoice/inspection"
+  - name: "PPC 9–10"
+    when: "property.protection_class >= 9"
+    reason: "High protection class — verify water supply, distance to hydrant, and response times"
+
+declines:
+  - name: "Out of Appetite State/Form"
+    when: "policy.state != 'SC' or policy.form != 'HO2'"
+    reason: "Out of state or wrong form for this program"
+  - name: "Vacant / Not Occupied"
+    when: "occupancy.vacant_days > 60"
+    reason: "Vacancy exceeds 60 days"
+  - name: "Short-Term Rental"
+    when: "occupancy.short_term_rental == True"
+    reason: "Short-term rental/transient lodging is ineligible"
+  - name: "Severe Prior Losses"
+    when: "applicant.prior_losses > 2"
+    reason: "More than 2 prior losses in 36 months"
+
+deductible_guidance:
+  - name: "All-Peril minimum"
+    compute: |
+      ap_min = parameters.deductibles.all_peril_min_inland if property.distance_to_coast_mi > 10.0 else parameters.deductibles.all_peril_min_coastal
+      result = {"all_peril_minimum": ap_min}
+  - name: "Named-Storm % by tier"
+    compute: |
+      d = property.distance_to_coast_mi
+      if d <= 3.0:
+          nsd = parameters.deductibles.named_storm_pct_within_3_mi
+          tier = "within_3_mi"
+      elif d <= 10.0:
+          nsd = parameters.deductibles.named_storm_pct_3_to_10_mi
+          tier = "3_to_10_mi"
+      else:
+          nsd = parameters.deductibles.named_storm_pct_inland_10_plus
+          tier = "inland_10_plus"
+      result = {"named_storm_pct": nsd, "tier": tier}
+
+outcome_policy:
+  # Order of evaluation and resolution:
+  # 1) Any decline -> DECLINE
+  # 2) Any referral (or failed eligibility) -> REFER
+  # 3) Otherwise -> ELIGIBLE
+  decline_first: true

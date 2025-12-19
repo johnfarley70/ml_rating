@@ -1,0 +1,70 @@
+Using the HO2 YAM compile all the rules in an executable python module.  Do not use eval(), compile the rules.  Provide a test script using 
+HO2 YAML
+```
+ruleset: HO2_SC_eligibility_and_referrals
+version: 1.8.0
+inputs:
+  - applicant.age
+  - applicant.prior_losses
+  - property.distance_to_coast_mi
+  - property.roof.year_replaced
+  - property.year_built
+  - property.protection_class
+  - coverages.deductible_all_peril
+  - policy.form
+  - policy.state
+derived:
+  roof_age: "submission.year - property.roof.year_replaced"
+  home_age: "submission.year - property.year_built"
+eligibility:
+  - when: "policy.state != 'SC' or policy.form != 'HO2'"
+    action: "DECLINE"
+    reason: "Form/state not supported"
+  - when: "applicant.prior_losses >= 3"
+    action: "DECLINE"
+    reason: "Excessive prior losses"
+  - when: "property.protection_class > 8"
+    action: "DECLINE"
+    reason: "Protection class too high"
+referrals:
+  - when: "property.distance_to_coast_mi < 1.0"
+    action: "REFERRAL"
+    reason: "Coastal exposure"
+  - when: "roof_age > 25"
+    action: "REFERRAL"
+    reason: "Roof age over 25 years"
+pricing_adjustments:
+  - when: "home_age > 30"
+    factor: 1.08
+    reason: "Older home surcharge"
+  - when: "coverages.deductible_all_peril >= 2500"
+    factor: 0.95
+    reason: "High deductible credit"
+outputs:
+  decision: ["BIND","QUOTE","REFERRAL","DECLINE"]
+  reasons: "list"
+  rate_factor: "float default 1.00"
+decision_logic:
+  order:
+    - "eligibility"   # any DECLINE stops
+    - "referrals"     # any hit -> decision=REFERRAL (unless DECLINE already set)
+    - "pricing_adjustments (multiplicative)"
+  default_decision: "QUOTE"
+```
+
+Submission sample
+```
+{
+  "applicant": {"age": 54, "prior_losses": 0, "credit_tier": "A"},
+  "property": {
+    "address": "123 Beach Rd, Charleston, SC",
+    "year_built": 1999,
+    "construction": "Masonry",
+    "roof": {"type":"shingle","year_replaced": 2012},
+    "distance_to_coast_mi": 2.4,
+    "protection_class": 4,
+    "primary_heat": "electric"
+  },
+  "coverages": {"deductible_all_peril": 1000, "cov_a": 350000, "loss_of_use": "20%"},
+  "policy": {"form": "HO2", "state": "SC", "producer_code": "LMKT-123"}
+}

@@ -1,0 +1,249 @@
+Compile the following YAML ruleset into explicit Python code.
+
+Constraints:
+- No eval/exec; no runtime parsing. Generate plain Python with explicit functions.
+- Derived: implement compute_derived(sub, year=None) to populate `_d` from YAML `derived:` expressions.
+- Rules:
+  * Eligibility: functions `eligibility_rule_XX(sub, _d) -> (hit: bool, reason: str)`; stop on first DECLINE.
+  * Referrals: `referral_rule_XX(...) -> (hit, reason)`; any hit sets decision=REFERRAL (pricing still applies).
+  * Pricing: `pricing_rule_XX(...) -> (hit, factor, reason)`; multiply factors in order.
+- Orchestrator: `evaluate(submission, year=None) -> DecisionResult` with fields (ruleset, version, decision, rate_factor, reasons, derived).
+- Access: use `_get(sub, 'path', ...)` and `_d['name']` for deriveds; handle missing keys gracefully (return None).
+- Output:
+  1) File: {MODULE_NAME}.py (module)
+  2) File: test_{MODULE_NAME}.py (simple test that prints decision, rate_factor, reasons, derived for a sample)
+
+Use these names:
+- MODULE_NAME = PA_SC_25
+
+Here is the YAML:
+```
+model: SC_Personal_Auto_MultiCar
+version: 1.2.1
+description: South Carolina Personal Auto (Multi-Car) — combined UW + Rating spec (with ZIP examples)
+
+uw:
+  ruleset: SC_Personal_Auto_MultiCar_UW
+  version: 1.1.0
+  purpose: >
+    Underwriting decision spec for SC personal auto (multi-car). Evaluates
+    eligibility/decline/referral and reports applicable UW-driven discounts.
+
+  inputs:
+    - applicant.age
+    - applicant.license_status
+    - applicant.prior_violations
+    - applicant.prior_accidents
+    - applicant.prior_insurance
+    - applicant.full_time_student
+    - applicant.gpa
+    - household.num_drivers
+    - household.num_vehicles
+    - household.has_unlicensed_driver
+    - submission.city
+    - submission.state
+    - submission.year
+    - submission.bundle_home_auto
+    - submission.payment_method
+    - vehicle.year
+    - vehicle.value
+    - vehicle.use
+    - vehicle.garaging_state
+    - vehicle.title_status
+    - vehicle.modified
+
+  derived:
+    driver_inexperienced: "applicant.age < 21 or applicant.age > 75"
+    high_risk_driver: "applicant.prior_violations >= 3 or applicant.prior_accidents >= 2"
+    high_value_vehicle: "vehicle.value > 75000"
+    old_vehicle: "submission.year - vehicle.year > 20"
+    good_driver: "applicant.prior_accidents == 0 and applicant.prior_violations == 0"
+    good_student: "applicant.age <= 24 and applicant.full_time_student == true and applicant.gpa >= 3.0"
+    multi_car: "household.num_vehicles >= 2"
+
+  decision_flow:
+    - phase: decline_checks
+      any:
+        - when: "submission.state != 'SC'"
+          action: "DECLINE"
+          reason: "Risks must be garaged in South Carolina"
+        - when: "vehicle.garaging_state != 'SC'"
+          action: "DECLINE"
+          reason: "Vehicle must be primarily garaged in SC"
+        - when: "household.has_unlicensed_driver == true"
+          action: "DECLINE"
+          reason: "Unlicensed driver in household"
+        - when: "vehicle.title_status in ['salvage', 'rebuilt']"
+          action: "DECLINE"
+          reason: "Salvaged or rebuilt title"
+        - when: "vehicle.use in ['commercial', 'livery', 'rideshare']"
+          action: "DECLINE"
+          reason: "Commercial/livery/rideshare use not eligible"
+        - when: "high_risk_driver"
+          action: "DECLINE"
+          reason: "Excess prior losses or violations"
+
+    - phase: referral_checks
+      any:
+        - when: "driver_inexperienced and applicant.prior_violations > 0"
+          action: "REFERRAL"
+          reason: "Young/senior driver with violation"
+        - when: "high_value_vehicle"
+          action: "REFERRAL"
+          reason: "Vehicle value exceeds $75,000"
+        - when: "vehicle.modified == true"
+          action: "REFERRAL"
+          reason: "Custom-modified vehicle"
+        - when: "household.num_vehicles > 5"
+          action: "REFERRAL"
+          reason: "Household has more than 5 vehicles"
+        - when: "applicant.prior_insurance == false"
+          action: "REFERRAL"
+          reason: "No prior insurance history"
+
+    - phase: eligibility
+      all:
+        - when: "submission.state == 'SC'"
+          assert: true
+        - when: "vehicle.garaging_state == 'SC'"
+          assert: true
+      then:
+        action: "ELIGIBLE"
+        reason: "Meets underwriting eligibility"
+
+  recommendations:
+    deductibles:
+      - when: "vehicle.value > 50000"
+        action: "REQUIRE"
+        field: "deductibles.min_physical_damage"
+        value: 1000
+        note: "Minimum $1000 deductible required for high-value vehicles"
+      - when: "old_vehicle"
+        action: "RECOMMEND"
+        field: "deductibles.recommended_physical_damage"
+        value: 1000
+        note: "Recommend higher deductible ($1000+) due to vehicle age"
+
+  discounts:
+    - name: "Multi-Car Discount"
+      when: "multi_car"
+      award: "eligible"
+    - name: "Good Driver Discount"
+      when: "good_driver"
+      award: "eligible"
+    - name: "Good Student Discount"
+      when: "good_student"
+      award: "eligible"
+    - name: "Multi-Policy Discount"
+      when: "submission.bundle_home_auto == true"
+      award: "eligible"
+    - name: "Payment Discount"
+      when: "submission.payment_method in ['paid_in_full','auto_pay']"
+      award: "eligible"
+
+  output_contract:
+    fields:
+      - decision
+      - reasons
+      - discounts_applied
+      - required_actions
+      - recommendations
+
+  examples:
+    - name: UW_Columbia_2_Car_Clean
+      inputs:
+        submission: { city: "Columbia", state: "SC", year: 2025, bundle_home_auto: false, payment_method: "monthly" }
+        household: { num_drivers: 2, num_vehicles: 2, has_unlicensed_driver: false }
+        applicant: { age: 45, license_status: "active", prior_violations: 0, prior_accidents: 0, prior_insurance: true }
+        vehicle: { year: 2020, value: 28000, use: "commute", garaging_state: "SC", title_status: "clean", modified: false }
+      expected:
+        decision: "ELIGIBLE"
+        discounts_applied: ["Multi-Car Discount", "Good Driver Discount"]
+
+    - name: UW_Charleston_2_Car_Clean
+      inputs:
+        submission: { city: "Charleston", state: "SC", year: 2025, bundle_home_auto: true, payment_method: "auto_pay" }
+        household: { num_drivers: 2, num_vehicles: 2, has_unlicensed_driver: false }
+        applicant: { age: 42, license_status: "active", prior_violations: 0, prior_accidents: 0, prior_insurance: true }
+        vehicle: { year: 2019, value: 32000, use: "commute", garaging_state: "SC", title_status: "clean", modified: false }
+      expected:
+        decision: "ELIGIBLE"
+        discounts_applied: ["Multi-Car Discount", "Good Driver Discount", "Multi-Policy Discount", "Payment Discount"]
+
+    - name: UW_Charleston_3_Car_Clean
+      inputs:
+        submission: { city: "Charleston", state: "SC", year: 2025, bundle_home_auto: false, payment_method: "paid_in_full" }
+        household: { num_drivers: 3, num_vehicles: 3, has_unlicensed_driver: false }
+        applicant: { age: 47, license_status: "active", prior_violations: 0, prior_accidents: 0, prior_insurance: true }
+        vehicle: { year: 2018, value: 36000, use: "pleasure", garaging_state: "SC", title_status: "clean", modified: false }
+      expected:
+        decision: "ELIGIBLE"
+        discounts_applied: ["Multi-Car Discount", "Good Driver Discount", "Payment Discount"]
+
+rating:
+  rating_model: SC_Personal_Auto_MultiCar_Rating
+  version: 1.0.1
+
+  base_rates:
+    liability: 900
+    physical_damage: 1100
+
+  territory_factors:
+    Columbia: 1.00
+    Charleston: 1.20
+
+  discounts:
+    multi_car: 0.15
+    good_driver: 0.10
+
+  deductibles:
+    comp: 500
+    coll: 500
+
+  examples:
+    - name: RT_Columbia_2_Car
+      inputs: { city: Columbia, num_cars: 2, drivers: clean }
+      calculation:
+        base_premium: "2 * (900 + 1100) * 1.00"
+        multi_car_discount: "base_premium * 0.15"
+        good_driver_discount: "(base_premium - multi_car_discount) * 0.10"
+        final_premium: "base_premium - multi_car_discount - good_driver_discount"
+      expected_result: 3060
+
+    - name: RT_Charleston_2_Car
+      inputs: { city: Charleston, num_cars: 2, drivers: clean }
+      calculation:
+        base_premium: "2 * (900 + 1100) * 1.20"
+        multi_car_discount: "base_premium * 0.15"
+        good_driver_discount: "(base_premium - multi_car_discount) * 0.10"
+        final_premium: "base_premium - multi_car_discount - good_driver_discount"
+      expected_result: 3672
+
+    - name: RT_Columbia_3_Car
+      inputs: { city: Columbia, num_cars: 3, drivers: clean }
+      calculation:
+        base_premium: "3 * (900 + 1100) * 1.00"
+        multi_car_discount: "base_premium * 0.15"
+        good_driver_discount: "(base_premium - multi_car_discount) * 0.10"
+        final_premium: "base_premium - multi_car_discount - good_driver_discount"
+      expected_result: 4590
+
+    - name: RT_Charleston_3_Car
+      inputs: { city: Charleston, num_cars: 3, drivers: clean }
+      calculation:
+        base_premium: "3 * (900 + 1100) * 1.20"
+        multi_car_discount: "base_premium * 0.15"
+        good_driver_discount: "(base_premium - multi_car_discount) * 0.10"
+        final_premium: "base_premium - multi_car_discount - good_driver_discount"
+      expected_result: 5508
+
+    # NEW: ZIP-driven example (uses --zip-csv at runtime)
+    - name: RT_Charleston_2_Car_ZIP
+      inputs: { zip: 29401, num_cars: 2, drivers: clean }
+      calculation:
+        base_premium: "2 * (900 + 1100) * territory_factor"
+        multi_car_discount: "base_premium * 0.15"
+        good_driver_discount: "(base_premium - multi_car_discount) * 0.10"
+        final_premium: "base_premium - multi_car_discount - good_driver_discount"
+      expected_result: 3672
+```

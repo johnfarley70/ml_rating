@@ -1,0 +1,4 @@
+Example,territory,roof_cover,roof_shape,roof_age_years,deductible_aop_usd,hurricane_deductible_pct,fbc_era,cat_aal_usd,freq_nc,sev_nc,pure_premium_noncat,pure_premium_storm,pure_premium_total,LAE_noncat_22pct,LAE_storm_10pct,LAE_loaded_total
+"Ex1 Coastal SEFL (newer, protected)",SEFL,tile,hip,7,2500,0.05,2011-2020,3800,0.2232,2528.06,564.33,3800,4364.33,124.15,380.0,4868.49
+"Ex2 Inland SWFL (older shingle, pre-FBC)",SWFL,shingle,gable,22,1000,0.02,pre2002,1050,0.2308,3090.0,713.17,1050,1763.17,156.9,105.0,2025.07
+"Ex3 NEFL (new code, metal hip)",NEFL,metal,hip,4,1000,0.02,2021+,900,0.1953,2850.0,556.66,900,1456.66,122.47,90.0,1669.13

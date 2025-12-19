@@ -1,0 +1,128 @@
+Here’s a draft **Underwriting Manual for a Multi-Car Personal Auto Policy in South Carolina (SC)**. I’ve structured it like a carrier’s manual, with eligibility, referral, declination, and rating guidelines. This is intended as a sample—actual carrier rules may differ.
+
+---
+
+# **South Carolina Multi-Car Personal Auto Underwriting Manual**
+
+## 1. Introduction
+
+This manual provides underwriting guidance for multi-car personal auto insurance policies written in South Carolina. It applies to new business, renewals, and endorsements. All underwriting decisions must comply with SC Department of Insurance regulations and carrier guidelines.
+
+---
+
+## 2. Eligible Risks
+
+### 2.1 Applicants
+
+* Individuals or related family members residing in the same household.
+* Must have a valid driver’s license (SC or acceptable out-of-state license).
+* Prior insurance coverage within last 6 months is preferred but not required.
+
+### 2.2 Vehicles
+
+* Private passenger autos, SUVs, and pickup trucks (up to 1 ton).
+* Vehicles must be garaged in SC at least 10 months/year.
+* Multiple vehicles insured under the same policy receive multi-car discounts.
+
+---
+
+## 3. Ineligible Risks (Decline)
+
+Decline if any of the following apply:
+
+1. Commercial use vehicles (delivery, rideshare, livery, taxi, Uber/Lyft unless endorsed).
+2. Salvaged or rebuilt titles.
+3. Vehicles over 20 years old without an approved classic/antique endorsement.
+4. Drivers with:
+
+   * More than 2 at-fault accidents in the past 3 years.
+   * DUI, reckless driving, or license suspension within the past 5 years.
+   * More than 4 moving violations in the past 3 years.
+5. Households with an unlicensed or permanently excluded driver operating listed vehicles.
+
+---
+
+## 4. Referral Risks
+
+Submit to underwriting for approval:
+
+* Applicants under 21 or over 75 with prior major violation(s).
+* Vehicles valued over \$75,000.
+* Custom-modified or exotic vehicles.
+* Drivers with less than 3 years of US driving history.
+* Households with more than 5 vehicles.
+
+---
+
+## 5. Coverages
+
+### 5.1 Mandatory
+
+* Liability (BI/PD) – State minimums or higher.
+* Uninsured Motorist Coverage – As required by SC law.
+
+### 5.2 Optional
+
+* Collision and Comprehensive.
+* Medical Payments.
+* Underinsured Motorist (UIM).
+* Rental Reimbursement.
+* Towing & Labor.
+* Gap coverage (for new vehicles < 3 years old).
+
+---
+
+## 6. Rating & Discounts
+
+### 6.1 Base Rating Factors
+
+* Driver age, gender, marital status.
+* Driving record (accidents, violations).
+* Territory (based on garaging ZIP).
+* Vehicle symbol and usage (pleasure, commute, business).
+
+### 6.2 Multi-Car Rating
+
+* Applies when 2 or more vehicles are insured under the same policy.
+* Discount: 10–20% (carrier-specific) applied to liability and physical damage.
+* Each additional vehicle must list all household drivers.
+
+### 6.3 Additional Discounts
+
+* Good Driver: No at-fault accidents/violations in 36 months.
+* Good Student: Full-time student (B average or higher).
+* Multi-Policy: Bundled with HO, Renters, or Umbrella.
+* Paid-in-Full / Auto Pay.
+
+---
+
+## 7. Deductibles
+
+* Physical Damage (Comp/Coll): \$250 – \$2,500.
+* Glass deductible may be waived if full coverage elected.
+* Higher deductibles may be required for high-risk vehicles or drivers.
+
+---
+
+## 8. Loss Conditions
+
+* All accidents and losses must be reported immediately.
+* Fraud or material misrepresentation may result in rescission.
+* Policy is subject to cancellation/nonrenewal per SC insurance law.
+
+---
+
+## 9. Definitions
+
+* **Household** – All residents of the insured’s address related by blood, marriage, or adoption.
+* **At-Fault Accident** – Loss where driver is >50% negligent.
+* **Major Violation** – DUI, reckless driving, racing, hit-and-run.
+
+---
+
+✅ This provides the **manual format**.
+
+Would you like me to also create:
+
+1. A **YAML decision spec** (eligibility, referral, decline, discounts) for automation (like we did for HO-2)?
+2. Or a **rating example** with sample premiums for 2–3 cars in Columbia and Charleston?

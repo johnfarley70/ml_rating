@@ -1,0 +1,12 @@
+uw_rules/__pycache__/ho2_rules_generated.cpython-310.pyc
+uw_rules/ho2_sc_package/__pycache__/ho2_rules.cpython-310.pyc
+uw_rules/output/__pycache__/ho2_sc.cpython-310.pyc
+uw_rules/__pycache__/test_generated.cpython-310-pytest-8.4.2.pyc
+uw_rules/ho2_sc_package/__pycache__/test_ho2_rules.cpython-310-pytest-8.4.2.pyc
+uw_rules/pa_demo/__pycache__/PA_SC_25.cpython-310.pyc
+uw_rules/pa_demo/__pycache__/quick_test.cpython-310-pytest-8.4.2.pyc
+uw_rules/pa_demo/__pycache__/test_PA_SC_25.cpython-310-pytest-8.4.2.pyc
+au_motor/__pycache__/australian_personal_motor.cpython-310.pyc
+au_motor/__pycache__/apm_api.cpython-310.pyc
+au_motor/__pycache__/test_australian_personal_motor.cpython-310-pytest-8.4.2.pyc
+broker_eval/__pycache__/main.cpython-310.pyc

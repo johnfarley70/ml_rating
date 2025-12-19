@@ -1,0 +1,4 @@
+GPT Prompt: Create a frequency severity model for home owners insurance in Florida
+
+GPT Response: Do you want me to adapt the Florida HO modeling code so it runs cleanly in a plain local Python/Jupyter environment (removing caas_jupyter_tools and just using pandas/print/export)?
+GPT Prompt: Yes

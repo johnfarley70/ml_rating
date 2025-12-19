@@ -1,0 +1,66 @@
+{
+  "charleston_near_coast": {
+    "submission": {
+      "year": 2025
+    },
+    "applicant": {
+      "age": 54,
+      "prior_losses": 0
+    },
+    "property": {
+      "address": "123 Beach Rd, Charleston, SC",
+      "year_built": 1999,
+      "construction": "Masonry",
+      "roof": {
+        "type": "asphalt",
+        "year_replaced": 2012
+      },
+      "distance_to_coast_mi": 2.4,
+      "protection_class": 4
+    },
+    "occupancy": {
+      "type": "owner",
+      "vacant_days": 0,
+      "short_term_rental": false
+    },
+    "policy": {
+      "form": "HO2",
+      "state": "SC"
+    },
+    "coverages": {
+      "deductible_all_peril": 1000
+    }
+  },
+  "columbia_inland": {
+    "submission": {
+      "year": 2025
+    },
+    "applicant": {
+      "age": 40,
+      "prior_losses": 0
+    },
+    "property": {
+      "address": "456 State St, Columbia, SC",
+      "year_built": 2005,
+      "construction": "Frame",
+      "roof": {
+        "type": "asphalt",
+        "year_replaced": 2018
+      },
+      "distance_to_coast_mi": 100.0,
+      "protection_class": 3
+    },
+    "occupancy": {
+      "type": "owner",
+      "vacant_days": 0,
+      "short_term_rental": false
+    },
+    "policy": {
+      "form": "HO2",
+      "state": "SC"
+    },
+    "coverages": {
+      "deductible_all_peril": 1000
+    }
+  }
+}

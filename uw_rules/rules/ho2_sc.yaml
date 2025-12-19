@@ -1,0 +1,59 @@
+ruleset: HO2_SC_eligibility_and_referrals
+version: 1.8.0
+metadata:
+  state: SC
+  form: HO2
+inputs:
+  - applicant.age
+  - applicant.prior_losses
+  - property.distance_to_coast_mi
+  - property.roof.year_replaced
+  - property.year_built
+  - property.protection_class
+  - coverages.deductible_all_peril
+  - policy.form
+  - policy.state
+derived:
+  roof_age: "submission.year - property.roof.year_replaced"
+  home_age: "submission.year - property.year_built"
+eligibility:
+  - id: E1
+    when: "policy.state != 'SC' or policy.form != 'HO2'"
+    action: "DECLINE"
+    reason: "Form/state not supported"
+  - id: E2
+    when: "applicant.prior_losses >= 3"
+    action: "DECLINE"
+    reason: "Excessive prior losses"
+  - id: E3
+    when: "property.protection_class > 8"
+    action: "DECLINE"
+    reason: "Protection class too high"
+referrals:
+  - id: R1
+    when: "property.distance_to_coast_mi < 1.0"
+    action: "REFERRAL"
+    reason: "Coastal exposure"
+  - id: R2
+    when: "roof_age > 25"
+    action: "REFERRAL"
+    reason: "Roof age over 25 years"
+pricing_adjustments:
+  - id: P1
+    when: "home_age > 30"
+    factor: 1.08
+    reason: "Older home surcharge"
+  - id: P2
+    when: "coverages.deductible_all_peril >= 2500"
+    factor: 0.95
+    reason: "High deductible credit"
+outputs:
+  decision: ["BIND","QUOTE","REFERRAL","DECLINE"]
+  reasons: "list"
+  rate_factor: "float default 1.00"
+decision_logic:
+  order:
+    - "eligibility"
+    - "referrals"
+    - "pricing_adjustments"
+  default_decision: "QUOTE"
